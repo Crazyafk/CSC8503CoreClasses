@@ -67,7 +67,6 @@ int realHZ		= idealHZ;
 float realDT	= idealDT;
 
 void PhysicsSystem::Update(float dt) {	
-	return;
 	//if (Window::GetKeyboard()->KeyPressed(KeyboardKeys::B)) {
 	//	useBroadPhase = !useBroadPhase;
 	//	std::cout << "Setting broadphase to " << useBroadPhase << std::endl;
