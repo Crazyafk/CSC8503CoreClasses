@@ -49,19 +49,90 @@ bool CollisionDetection::RayIntersection(const Ray& r,GameObject& object, RayCol
 }
 
 bool CollisionDetection::RayBoxIntersection(const Ray&r, const Vector3& boxPos, const Vector3& boxSize, RayCollision& collision) {
-	return false;
+	Vector3 boxMin = boxPos - boxSize;
+	Vector3 boxMax = boxPos + boxSize;
+
+	Vector3 rayPos = r.GetPosition();
+	Vector3 rayDir = r.GetDirection();
+
+	Vector3 tVals(-1, -1, -1); //distances to plane intersections
+
+	for (int i = 0; i < 3; ++i) { //get best 3 intersections
+		if (rayDir[i] > 0) {
+			tVals[i] = (boxMin[i] - rayPos[i]) / rayDir[i];
+		}
+		else if (rayDir[i] < 0) {
+			tVals[i] = (boxMax[i] - rayPos[i]) / rayDir[i];
+		}
+	}
+	//intersection will be when the last plane is intersected
+	float bestT = Vector::GetMaxElement(tVals);
+
+	if (bestT < 0) return false; //box is behind ray!
+
+	Vector3 intersection = rayPos + (rayDir * bestT);
+	const float epsilon = 0.0001f; //leeway in calcs
+	for (int i = 0; i < 3; ++i) {
+		if (intersection[i] + epsilon < boxMin[i] ||
+			intersection[i] - epsilon > boxMax[i]) {
+			return false; //plane intersection not touching box!
+		}
+	}
+
+	collision.collidedAt = intersection;
+	collision.rayDistance = bestT;
+	return true;
 }
 
 bool CollisionDetection::RayAABBIntersection(const Ray&r, const Transform& worldTransform, const AABBVolume& volume, RayCollision& collision) {
-	return false;
+	Vector3 boxPos = worldTransform.GetPosition();
+	Vector3 boxSize = volume.GetHalfDimensions();
+	return RayBoxIntersection(r, boxPos, boxSize, collision);
 }
 
 bool CollisionDetection::RayOBBIntersection(const Ray&r, const Transform& worldTransform, const OBBVolume& volume, RayCollision& collision) {
-	return false;
+	Quaternion orientation = worldTransform.GetOrientation();
+	Vector3 position = worldTransform.GetPosition();
+
+	Matrix3 rotation =
+		Quaternion::RotationMatrix<Matrix3>(orientation);
+	Matrix3 invRotation =
+		Quaternion::RotationMatrix<Matrix3>(orientation.Conjugate());
+
+	Vector3 localRayPos = r.GetPosition() - position;
+	Ray localRay(invRotation * localRayPos, invRotation * r.GetDirection());
+
+	bool collided = RayBoxIntersection(localRay, Vector3(), volume.GetHalfDimensions(), collision);
+
+	if (collided) {
+		collision.collidedAt = rotation * collision.collidedAt + position;
+	}
+	return collided;
 }
 
 bool CollisionDetection::RaySphereIntersection(const Ray&r, const Transform& worldTransform, const SphereVolume& volume, RayCollision& collision) {
-	return false;
+	Vector3 spherePos = worldTransform.GetPosition();
+	float sphereRadius = volume.GetRadius();
+	
+	Vector3 dir = (spherePos - r.GetPosition());
+	float sphereProj = Vector::Dot(dir, r.GetDirection());
+
+	if (sphereProj < 0) return false; //point is behind ray!
+
+	Vector3 closestRayPoint = r.GetPosition() + (r.GetDirection() * sphereProj);
+	float sphereDist = Vector::Length(closestRayPoint - spherePos);
+
+	if (sphereDist > sphereRadius) {
+		return false;
+	}
+
+	float offset =
+		sqrt((sphereRadius * sphereRadius) - (sphereDist * sphereDist));
+
+	collision.rayDistance = sphereProj - offset;
+	collision.collidedAt = r.GetPosition() +
+		(r.GetDirection() * collision.rayDistance);
+	return true;
 }
 
 bool CollisionDetection::RayCapsuleIntersection(const Ray& r, const Transform& worldTransform, const CapsuleVolume& volume, RayCollision& collision) {
