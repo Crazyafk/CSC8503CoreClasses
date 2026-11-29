@@ -39,6 +39,12 @@ void Debug::DrawLine(const Vector3& startpoint, const Vector3& endpoint, const V
 	lineEntries.emplace_back(newEntry);
 }
 
+void Debug::DrawRay(const Ray& ray, float length, const Vector4& colour, float time) {
+	Vector3 startPoint = ray.GetPosition();
+	Vector3 endPoint = startPoint + (ray.GetDirection() * length);
+	DrawLine(startPoint, endPoint, colour, time);
+}
+
 void Debug::DrawAxisLines(const Matrix4& modelMatrix, float scaleBoost, float time) {
 	Matrix4 local = modelMatrix;
 	local.SetColumn(3, { 0.0f, 0.0f, 0.0f, 1.0f });
