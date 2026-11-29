@@ -1,4 +1,5 @@
 #pragma once
+#include "Collision/Ray.h"
 
 using std::vector;
 
@@ -32,6 +33,7 @@ namespace NCL {
 				return matrix;
 			}
 			void UpdateMatrix();
+			Ray ForwardsRay();
 		protected:
 			Matrix4		matrix;
 			Quaternion	orientation;
