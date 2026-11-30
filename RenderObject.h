@@ -90,6 +90,10 @@ namespace NCL {
 				drawOffset = offset;
 			}
 
+			virtual void CentreMesh() {
+				mesh->Centre();
+			}
+
 		protected:
 			Transform&			transform;
 			GameTechMaterial	material;
