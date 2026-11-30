@@ -24,6 +24,7 @@ namespace NCL {
 			void SetGravity(const Vector3& g);
 		protected:
 			float linearDamping = 0.4f;
+			float angularDamping = 0.005f;
 
 			void BasicCollisionDetection();
 			void BroadPhase();

@@ -245,6 +245,7 @@ void PhysicsSystem::IntegrateAccel(float dt) {
 		PhysicsObject* object = (*i)->GetPhysicsObject();
 		if (!object) continue;
 
+		//------LINEAR------
 		float inverseMass = object->GetInverseMass();
 
 		Vector3 linearV = object->GetLinearVelocity();
@@ -257,6 +258,17 @@ void PhysicsSystem::IntegrateAccel(float dt) {
 
 		linearV += accel * dt;
 		object->SetLinearVelocity(linearV);
+
+		//-------ANGULAR-------
+		Vector3 angularV = object->GetAngularVelocity();
+		Vector3 torque = object->GetTorque();
+
+		object->UpdateInertiaTensor();
+
+		Vector3 angularAccel = object->GetInertiaTensor() * torque; //Angular equivalent of F=ma
+
+		angularV = angularAccel * dt;
+		object->SetAngularVelocity(angularV);
 	}
 }
 
@@ -271,12 +283,14 @@ void PhysicsSystem::IntegrateVelocity(float dt) {
 	std::vector<GameObject*>::const_iterator last;
 	gameWorld.GetObjectIterators(first, last);
 	float frameLinearDamping = 1.0f - (linearDamping * dt);
+	float frameAngularDamping = 1.0f - (angularDamping * dt);
 
 	for (auto i = first; i != last; ++i) {
 		PhysicsObject* object = (*i)->GetPhysicsObject();
 		if (!object) continue;
-
 		Transform& transform = (*i)->GetTransform();
+
+		//--------LINEAR--------
 		Vector3 position = transform.GetPosition();
 		Vector3 linearV = object->GetLinearVelocity();
 
@@ -285,6 +299,21 @@ void PhysicsSystem::IntegrateVelocity(float dt) {
 
 		transform.SetPosition(position);
 		object->SetLinearVelocity(linearV);
+
+		//-------ANGULAR---------
+		Quaternion orientation = transform.GetOrientation();
+		Vector3 angularV = object->GetAngularVelocity();
+
+		//Quaternions are witchcraft! This comes from the tutorial code, which
+		//states that the 0.5 is just to do with how quaternions are.
+		orientation = orientation +
+			(Quaternion(angularV * dt * 0.5f, 0) * orientation);
+		orientation.Normalise();
+
+		angularV *= frameAngularDamping;
+
+		transform.SetOrientation(orientation);
+		object->SetAngularVelocity(angularV);
 	}
 }
 
