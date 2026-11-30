@@ -23,6 +23,10 @@ namespace NCL {
 
 			void UpdateAnimation(float dt) override;
 
+			void CentreMesh() override {
+				scene->meshes[0]->Centre();
+			}
+
 		protected:
 			GLTFScene*			scene;
 		};
