@@ -226,19 +226,92 @@ bool CollisionDetection::AABBTest(const Vector3& posA, const Vector3& posB, cons
 //AABB/AABB Collisions
 bool CollisionDetection::AABBIntersection(const AABBVolume& volumeA, const Transform& worldTransformA,
 	const AABBVolume& volumeB, const Transform& worldTransformB, CollisionInfo& collisionInfo) {
-	return false;
+	
+	Vector3 APos = worldTransformA.GetPosition();
+	Vector3 BPos = worldTransformB.GetPosition();
+	Vector3 AHalfSize = volumeA.GetHalfDimensions();
+	Vector3 BHalfSize = volumeB.GetHalfDimensions();
+
+	bool overlap = AABBTest(APos, BPos, AHalfSize, BHalfSize);
+	if (!overlap) return false;
+
+	Vector3 maxA = APos + AHalfSize;
+	Vector3 minA = APos - AHalfSize;
+
+	Vector3 maxB = BPos + BHalfSize;
+	Vector3 minB = BPos - BHalfSize;
+
+	static const Vector3 faces[6] =
+	{
+		Vector3(-1, 0, 0), Vector3(1, 0, 0),
+		Vector3(0, -1, 0), Vector3(0, 1, 0),
+		Vector3(0, 0, -1), Vector3(0, 0, 1)
+	};
+
+	float distances[6] =
+	{
+		maxB.x - minA.x,
+		maxA.x - minB.x,
+		maxB.y - minA.y,
+		maxA.y - minB.y,
+		maxB.z - minA.z,
+		maxA.z - minB.z
+	};
+
+	float penetration = FLT_MAX;
+	Vector3 bestAxis;
+
+	for (int i = 0; i < 6; i++) {
+		if (distances[i] >= penetration) continue;
+		penetration = distances[i];
+		bestAxis = faces[i];
+	}
+
+	//AABB collision point is local origin for torque-avoidance-reasons (as per tutorials)
+	collisionInfo.AddContactPoint(Vector3(), Vector3(),
+		bestAxis, penetration);
+	return true;
 }
 
 //Sphere / Sphere Collision
 bool CollisionDetection::SphereIntersection(const SphereVolume& volumeA, const Transform& worldTransformA,
 	const SphereVolume& volumeB, const Transform& worldTransformB, CollisionInfo& collisionInfo) {
-	return false;
+
+	float radii = volumeA.GetRadius() + volumeB.GetRadius();
+	Vector3 delta = worldTransformB.GetPosition() - worldTransformA.GetPosition();
+	float distance = Vector::Length(delta);
+
+	if (distance >= radii) return false;
+
+	float penetration = radii - distance;
+	Vector3 normal = Vector::Normalise(delta);
+	Vector3 localA = normal * volumeA.GetRadius();
+	Vector3 localB = -normal * volumeB.GetRadius();
+
+	collisionInfo.AddContactPoint(localA, localB, normal, penetration);
+	return true;
 }
 
 //AABB - Sphere Collision
 bool CollisionDetection::AABBSphereIntersection(const AABBVolume& volumeA, const Transform& worldTransformA,
 	const SphereVolume& volumeB, const Transform& worldTransformB, CollisionInfo& collisionInfo) {
-	return false;
+
+	Vector3 delta = worldTransformB.GetPosition() - worldTransformA.GetPosition();
+	Vector3 boxHalfSize = volumeA.GetHalfDimensions();
+
+	Vector3 closestBoxPoint = Vector::Clamp(delta, -boxHalfSize, boxHalfSize);
+	Vector3 localPoint = delta - closestBoxPoint;
+	float distance = Vector::Length(localPoint);
+
+	if (distance >= volumeB.GetRadius()) return false;
+
+	Vector3 normal = Vector::Normalise(localPoint);
+	float penetration = (volumeB.GetRadius() - distance);
+	Vector3 localA = Vector3(); //AABB collision point is local origin for torque-avoidance-reasons (as per tutorials)
+	Vector3 localB = -normal * volumeB.GetRadius();
+
+	collisionInfo.AddContactPoint(localA, localB, normal, penetration);
+	return true;
 }
 
 bool  CollisionDetection::OBBSphereIntersection(const OBBVolume& volumeA, const Transform& worldTransformA,
