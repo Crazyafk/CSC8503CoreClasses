@@ -194,6 +194,26 @@ a particular pair will only be added once, so objects colliding for
 multiple frames won't flood the set with duplicates.
 */
 void PhysicsSystem::BasicCollisionDetection() {
+	std::vector<GameObject*>::const_iterator first;
+	std::vector<GameObject*>::const_iterator last;
+	gameWorld.GetObjectIterators(first, last);
+
+	for (auto i = first; i != last; ++i) {
+		if (!((*i)->GetPhysicsObject())) continue;
+		for (auto j = i + 1; j != last; ++j) {
+			if (!((*j)->GetPhysicsObject())) continue;
+
+			CollisionDetection::CollisionInfo info;
+			bool collided = CollisionDetection::ObjectIntersection(*i, *j, info);
+
+			if (collided) {
+				std::cout << "Collision between " << (*i)->GetName()
+					<< " and " << (*j)->GetName() << std::endl;
+				info.framesLeft = numCollisionFrames;
+				allCollisions.insert(info);
+			}
+		}
+	}
 }
 
 /*
