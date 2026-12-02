@@ -16,7 +16,7 @@ namespace NCL {
 			GameObject* objectA;
 			GameObject* objectB;
 
-			float distance;
+			float idealDistance;
 		};
 	}
 }
