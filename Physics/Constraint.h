@@ -8,6 +8,7 @@ namespace NCL {
 			virtual ~Constraint() {}
 
 			virtual void UpdateConstraint(float dt) = 0;
+			virtual void DebugDraw(float time) = 0;
 		};
 	}
 }
