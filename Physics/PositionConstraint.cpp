@@ -12,9 +12,9 @@ using namespace CSC8503;
 
 PositionConstraint::PositionConstraint(GameObject* a, GameObject* b, float d)
 {
-	objectA		= a;
-	objectB		= b;
-	distance	= d;
+	objectA			= a;
+	objectB			= b;
+	idealDistance	= d;
 }
 
 PositionConstraint::~PositionConstraint()
@@ -25,4 +25,29 @@ PositionConstraint::~PositionConstraint()
 //a simple constraint that stops objects from being more than <distance> away
 //from each other...this would be all we need to simulate a rope, or a ragdoll
 void PositionConstraint::UpdateConstraint(float dt)	{
+	const float biasFactor = 0.01f;
+
+	Vector3 relativePos =
+		objectA->GetTransform().GetPosition() -
+		objectB->GetTransform().GetPosition();
+	float currentDistance = Vector::Length(relativePos);
+
+	float offset = idealDistance - currentDistance;
+	if (abs(offset) == 0) return;
+
+	PhysicsObject* physA = objectA->GetPhysicsObject();
+	PhysicsObject* physB = objectB->GetPhysicsObject();
+
+	float constraintMass = physA->GetInverseMass() + physA->GetInverseMass();
+	if (constraintMass == 0) return;
+
+	Vector3 offsetDir = Vector::Normalise(relativePos);
+	Vector3 relativeVelocity = physA->GetLinearVelocity() - physB->GetLinearVelocity();
+	float velocityDot = Vector::Dot(relativeVelocity, offsetDir); //how much of their velocity impacts constraint
+
+	float bias = -(biasFactor / dt) * offset;
+	float lambda = -(velocityDot + bias) / constraintMass;
+
+	physA->ApplyLinearImpulse(offsetDir * lambda);
+	physB->ApplyLinearImpulse(-offsetDir * lambda);
 }
