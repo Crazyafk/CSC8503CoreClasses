@@ -207,8 +207,7 @@ void PhysicsSystem::BasicCollisionDetection() {
 			bool collided = CollisionDetection::ObjectIntersection(*i, *j, info);
 
 			if (collided) {
-				std::cout << "Collision between " << (*i)->GetName()
-					<< " and " << (*j)->GetName() << std::endl;
+				ImpulseResolveCollision(*info.a, *info.b, info.point);
 				info.framesLeft = numCollisionFrames;
 				allCollisions.insert(info);
 			}
@@ -223,7 +222,21 @@ so that objects separate back out.
 
 */
 void PhysicsSystem::ImpulseResolveCollision(GameObject& a, GameObject& b, CollisionDetection::ContactPoint& p) const {
+	PhysicsObject* physA = a.GetPhysicsObject();
+	PhysicsObject* physB = b.GetPhysicsObject();
+	Transform& transformA = a.GetTransform();
+	Transform& transformB = b.GetTransform();
 
+	float invMassA = physA->GetInverseMass();
+	float invMassB = physB->GetInverseMass();
+	float totalInvMass = invMassA + invMassB;
+	if (totalInvMass == 0) return; //two static objects
+
+	//-----PROJECTION------
+	transformA.SetPosition(transformA.GetPosition() -
+		(p.normal * p.penetration * (invMassA / totalInvMass)));
+	transformB.SetPosition(transformB.GetPosition() +
+		(p.normal * p.penetration * (invMassB / totalInvMass)));
 }
 
 /*
