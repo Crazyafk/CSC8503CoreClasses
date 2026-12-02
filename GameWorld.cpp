@@ -138,3 +138,12 @@ void GameWorld::GetConstraintIterators(
 	first	= constraints.begin();
 	last	= constraints.end();
 }
+
+void GameWorld::DebugDrawConstraints(float time) const {
+	std::vector<Constraint*>::const_iterator first = constraints.begin();
+	std::vector<Constraint*>::const_iterator last = constraints.end();
+
+	for (auto i = first; i != last; ++i) {
+		(*i)->DebugDraw(time);
+	}
+}

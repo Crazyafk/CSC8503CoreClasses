@@ -11,12 +11,15 @@ namespace NCL {
 			~PositionConstraint();
 
 			void UpdateConstraint(float dt) override;
-
+			void DebugDraw(float time) override;
 		protected:
 			GameObject* objectA;
 			GameObject* objectB;
 
 			float idealDistance;
+			Vector3 debugColour;
+
+			float FindOffset();
 		};
 	}
 }

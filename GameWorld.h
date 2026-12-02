@@ -77,6 +77,8 @@ namespace NCL {
 				return sunColour;
 			}
 
+			void DebugDrawConstraints(float time) const;
+
 		protected:
 			std::vector<GameObject*> gameObjects;
 			std::vector<Constraint*> constraints;
