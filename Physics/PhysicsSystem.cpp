@@ -237,6 +237,35 @@ void PhysicsSystem::ImpulseResolveCollision(GameObject& a, GameObject& b, Collis
 		(p.normal * p.penetration * (invMassA / totalInvMass)));
 	transformB.SetPosition(transformB.GetPosition() +
 		(p.normal * p.penetration * (invMassB / totalInvMass)));
+
+	//-----IMPULSE---------
+	const float cRestitution = 0.66f;
+
+	Vector3 angularVA = Vector::Cross(physA->GetAngularVelocity(), p.localA);
+	Vector3 angularVB = Vector::Cross(physB->GetAngularVelocity(), p.localB);
+
+	Vector3 totalVA = physA->GetLinearVelocity() + angularVA;
+	Vector3 totalVB = physB->GetLinearVelocity() + angularVB;
+	Vector3 contactVelocity = totalVB - totalVA;
+
+	//Page 9 of the "Collision Response" tutorial has an annotated equation
+	//that makes this easier to follow
+	float impulseForce = Vector::Dot(contactVelocity, p.normal);
+
+	Vector3 inertiaA = Vector::Cross(physA->GetInertiaTensor() *
+		Vector::Cross(p.localA, p.normal), p.localA);
+	Vector3 inertiaB = Vector::Cross(physB->GetInertiaTensor() *
+		Vector::Cross(p.localB, p.normal), p.localB);
+	float angularEffect = Vector::Dot(inertiaA + inertiaB, p.normal);
+
+	float j =	(-(1 + cRestitution) * impulseForce) /
+				(totalInvMass + angularEffect);
+	Vector3 fullImpulse = p.normal * j;
+
+	physA->ApplyLinearImpulse(-fullImpulse);
+	physB->ApplyLinearImpulse(fullImpulse);
+	physA->ApplyAngularImpulse(Vector::Cross(p.localA, -fullImpulse));
+	physB->ApplyAngularImpulse(Vector::Cross(p.localB, fullImpulse));
 }
 
 /*
