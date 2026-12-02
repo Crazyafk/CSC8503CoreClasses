@@ -239,7 +239,6 @@ void PhysicsSystem::ImpulseResolveCollision(GameObject& a, GameObject& b, Collis
 		(p.normal * p.penetration * (invMassB / totalInvMass)));
 
 	//-----IMPULSE---------
-	const float cRestitution = 0.66f;
 
 	Vector3 angularVA = Vector::Cross(physA->GetAngularVelocity(), p.localA);
 	Vector3 angularVB = Vector::Cross(physB->GetAngularVelocity(), p.localB);
@@ -247,6 +246,8 @@ void PhysicsSystem::ImpulseResolveCollision(GameObject& a, GameObject& b, Collis
 	Vector3 totalVA = physA->GetLinearVelocity() + angularVA;
 	Vector3 totalVB = physB->GetLinearVelocity() + angularVB;
 	Vector3 contactVelocity = totalVB - totalVA;
+
+	float cRestitution = physA->GetElasticity() * physB->GetElasticity();
 
 	//Page 9 of the "Collision Response" tutorial has an annotated equation
 	//that makes this easier to follow
