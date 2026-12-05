@@ -30,9 +30,11 @@ void NetworkSystem::UpdateNetwork() {
 					<< ((event.peer->address.host >> 16) & 0xFF)	<< "."
 					<< ((event.peer->address.host >> 24) & 0xFF)	<< ":"
 					<< event.peer->address.port						<< "\n";
+				ClientConnected(event.peer->incomingPeerID);
 			}
 			if (event.type == ENET_EVENT_TYPE_DISCONNECT) {
 				std::cout << " A client has disconnected " << std::endl;
+				ClientDisconnected(event.peer->incomingPeerID);
 			}
 			else if (event.type == ENET_EVENT_TYPE_RECEIVE) {
 				GamePacket* packet = (GamePacket*)event.packet -> data;
@@ -107,8 +109,15 @@ void NetworkSystem::BroadcastServerPacket(GamePacket& packet) {
 	enet_host_broadcast(serverHandle, 0, dataPacket);
 }
 
-void NetworkSystem::SendServerPacket(GamePacket& packet, int toPeer) {
+void NetworkSystem::SendServerPacket(GamePacket& packet, uint32_t toPeer) {
 	ENetPacket* dataPacket = enet_packet_create(&packet, packet.GetTotalSize(), 0);
-	//dataPacket
 	enet_peer_send(clientPeer, 0, dataPacket);
+}
+
+void NetworkSystem::ClientConnected(uint32_t id) {
+
+}
+
+void NetworkSystem::ClientDisconnected(uint32_t id) {
+
 }
