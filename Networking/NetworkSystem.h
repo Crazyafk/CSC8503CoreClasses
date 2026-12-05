@@ -57,10 +57,13 @@ namespace NCL {
 			void SendClientPacket(GamePacket& p);
 
 			void BroadcastServerPacket(GamePacket& p);
-			void SendServerPacket(GamePacket& p, int toPeer);
+			void SendServerPacket(GamePacket& p, uint32_t toPeer);
 
 			virtual void ReceivePacketFromClient(GamePacket* payload, int source = -1) = 0;
 			virtual void ReceivePacketFromServer(GamePacket* payload) = 0;
+
+			virtual void ClientConnected(uint32_t id);
+			virtual void ClientDisconnected(uint32_t id);
 
 			void UpdateNetwork();
 
