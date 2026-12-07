@@ -49,6 +49,7 @@ void Debug::DrawTexture(const Texture& t, const Vector2& pos, const Vector2& sca
 	newEntry.colour = colour;
 
 	texEntries.push_back(newEntry);
+}
 	
 void Debug::DrawRay(const Ray& ray, float length, const Vector4& colour, float time) {
 	Vector3 startPoint = ray.GetPosition();
