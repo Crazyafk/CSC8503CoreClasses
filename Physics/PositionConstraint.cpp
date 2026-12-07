@@ -30,7 +30,7 @@ PositionConstraint::~PositionConstraint()
 //a simple constraint that stops objects from being more than <distance> away
 //from each other...this would be all we need to simulate a rope, or a ragdoll
 void PositionConstraint::UpdateConstraint(float dt)	{
-	const float biasFactor = 0.065f;
+	const float biasFactor = 0.01f;
 
 	float offset = FindOffset();
 	if (abs(offset) == 0) return;
@@ -44,7 +44,7 @@ void PositionConstraint::UpdateConstraint(float dt)	{
 	PhysicsObject* physA = objectA->GetPhysicsObject();
 	PhysicsObject* physB = objectB->GetPhysicsObject();
 
-	float constraintMass = physA->GetInverseMass() + physA->GetInverseMass();
+	float constraintMass = physA->GetInverseMass() + physB->GetInverseMass();
 	if (constraintMass == 0) return;
 
 	Vector3 offsetDir = Vector::Normalise(relativePos);
