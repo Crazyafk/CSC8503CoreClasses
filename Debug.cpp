@@ -3,19 +3,20 @@ using namespace NCL;
 
 std::vector<Debug::DebugStringEntry>	Debug::stringEntries;
 std::vector<Debug::DebugLineEntry>		Debug::lineEntries;
+std::vector<Debug::DebugTexEntry>		Debug::texEntries;
 
 SimpleFont* Debug::debugFont = nullptr;
 
-const Vector4 Debug::RED = Vector4(1, 0, 0, 1);
-const Vector4 Debug::GREEN = Vector4(0, 1, 0, 1);
-const Vector4 Debug::BLUE = Vector4(0, 0, 1, 1);
+const Vector4 Debug::RED		= Vector4(1, 0, 0, 1);
+const Vector4 Debug::GREEN		= Vector4(0, 1, 0, 1);
+const Vector4 Debug::BLUE		= Vector4(0, 0, 1, 1);
 
-const Vector4 Debug::BLACK = Vector4(0, 0, 0, 1);
-const Vector4 Debug::WHITE = Vector4(1, 1, 1, 1);
+const Vector4 Debug::BLACK		= Vector4(0, 0, 0, 1);
+const Vector4 Debug::WHITE		= Vector4(1, 1, 1, 1);
 
-const Vector4 Debug::YELLOW = Vector4(1, 1, 0, 1);
-const Vector4 Debug::MAGENTA = Vector4(1, 0, 1, 1);
-const Vector4 Debug::CYAN = Vector4(0, 1, 1, 1);
+const Vector4 Debug::YELLOW		= Vector4(1, 1, 0, 1);
+const Vector4 Debug::MAGENTA	= Vector4(1, 0, 1, 1);
+const Vector4 Debug::CYAN		= Vector4(0, 1, 1, 1);
 
 void Debug::Print(const std::string& text, const Vector2& pos, const Vector4& colour) {
 	DebugStringEntry newEntry;
@@ -39,6 +40,16 @@ void Debug::DrawLine(const Vector3& startpoint, const Vector3& endpoint, const V
 	lineEntries.emplace_back(newEntry);
 }
 
+void Debug::DrawTexture(const Texture& t, const Vector2& pos, const Vector2& scale, const Vector4& colour) {
+	DebugTexEntry newEntry;
+
+	newEntry.t = &t;
+	newEntry.position = pos;
+	newEntry.scale = scale;
+	newEntry.colour = colour;
+
+	texEntries.push_back(newEntry);
+	
 void Debug::DrawRay(const Ray& ray, float length, const Vector4& colour, float time) {
 	Vector3 startPoint = ray.GetPosition();
 	Vector3 endPoint = startPoint + (ray.GetDirection() * length);
@@ -47,7 +58,7 @@ void Debug::DrawRay(const Ray& ray, float length, const Vector4& colour, float t
 
 void Debug::DrawAxisLines(const Matrix4& modelMatrix, float scaleBoost, float time) {
 	Matrix4 local = modelMatrix;
-	local.SetColumn(3, { 0.0f, 0.0f, 0.0f, 1.0f });
+	local.SetColumn(3, Vector4(0, 0, 0, 1));
 
 	Vector3 fwd = local * Vector4(0, 0, -1, 1.0f);
 	Vector3 up = local * Vector4(0, 1, 0, 1.0f);
@@ -78,6 +89,7 @@ void Debug::UpdateRenderables(float dt) {
 	}
 	lineEntries.resize(lineEntries.size() - trim);
 	stringEntries.clear();
+	texEntries.clear();
 }
 
 SimpleFont* Debug::GetDebugFont() {
@@ -94,4 +106,8 @@ const std::vector<Debug::DebugStringEntry>& Debug::GetDebugStrings() {
 
 const std::vector<Debug::DebugLineEntry>& Debug::GetDebugLines() {
 	return lineEntries;
+}
+
+const std::vector<Debug::DebugTexEntry>& Debug::GetDebugTex() {
+	return texEntries;
 }

@@ -14,6 +14,13 @@ namespace NCL {
 			Vector4 colour;
 		};
 
+		struct DebugTexEntry {
+			const Texture* t;
+			Vector2 position;
+			Vector2 scale;
+			Vector4 colour;
+		};
+
 		struct DebugLineEntry {
 			Vector3 start;
 			float	padding;
@@ -22,6 +29,8 @@ namespace NCL {
 			float	time;
 			Vector4 colourB;
 		};
+
+		static void DrawTexture(const Texture& t, const Vector2& pos, const Vector2& scale, const Vector4& colour = Vector4(1, 1, 1, 1));
 
 		static void Print(const std::string& text, const Vector2& pos, const Vector4& colour = Vector4(1, 1, 1, 1));
 		static void DrawLine(const Vector3& startpoint, const Vector3& endpoint, const Vector4& colour = Vector4(1, 1, 1, 1), float time = 0.0f);
@@ -35,8 +44,9 @@ namespace NCL {
 
 		static void CreateDebugFont(const std::string& dataFile, Texture& tex);
 
-		static const std::vector<DebugStringEntry>& GetDebugStrings();
-		static const std::vector<DebugLineEntry>& GetDebugLines();
+		static const std::vector<Debug::DebugStringEntry>& GetDebugStrings();
+		static const std::vector<Debug::DebugLineEntry>& GetDebugLines();
+		static const std::vector<Debug::DebugTexEntry>& GetDebugTex();
 
 
 		static const Vector4 RED;
@@ -56,6 +66,7 @@ namespace NCL {
 
 		static std::vector<DebugStringEntry>	stringEntries;
 		static std::vector<DebugLineEntry>		lineEntries;
+		static std::vector<DebugTexEntry>		texEntries;
 
 		static SimpleFont* debugFont;
 		static Texture* fontTexture;
