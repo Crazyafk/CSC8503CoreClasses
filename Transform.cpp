@@ -35,9 +35,13 @@ Transform& Transform::SetOrientation(const Quaternion& worldOrientation) {
 	return *this;
 }
 
-Ray Transform::ForwardsRay() {
+Vector3 Transform::Forwards() {
 	Vector3 pos = GetPosition();
 	Matrix4 mat = GetMatrix();
 	Vector3 dir = { mat.array[0][2], mat.array[1][2], mat.array[2][2] };
-	return Ray(pos, Vector::Normalise(dir));
+	return Vector::Normalise(dir);
+}
+
+Ray Transform::ForwardsRay() {
+	return Ray(GetPosition(), Forwards());
 }

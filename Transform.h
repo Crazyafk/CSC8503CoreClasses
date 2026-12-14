@@ -33,6 +33,9 @@ namespace NCL {
 				return matrix;
 			}
 			void UpdateMatrix();
+
+			Vector3 Forwards();
+
 			Ray ForwardsRay();
 		protected:
 			Matrix4		matrix;
